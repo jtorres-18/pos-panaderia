@@ -81,7 +81,7 @@ jobs:
         run: |
           if [ -f frontend/package.json ]; then echo "si=true" >> "$GITHUB_OUTPUT"
           else echo "si=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay frontend; se omite."; fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.hay.outputs.si == 'true'
         with:
           node-version: lts/*

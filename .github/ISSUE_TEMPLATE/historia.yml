@@ -1,0 +1,61 @@
+name: Historia de usuario
+description: Algo nuevo que el POS debe hacer
+title: "[Historia] "
+labels: ["historia"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Este repositorio es público.** No escribas datos reales de la panadería: ventas, nombres de clientes o cajeros, teléfonos, IPs ni claves. Usa datos inventados.
+        Los story points, el sprint y la prioridad se ponen en el tablero de GitHub Projects.
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      placeholder: |
+        Como cajero
+        quiero cobrar una venta en efectivo y ver las vueltas
+        para no equivocarme con el cambio
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      placeholder: |
+        - Dado un total de $7.500, cuando el cliente paga con $10.000, entonces se muestran $2.500 de vueltas.
+        - Dado un pago menor al total, cuando intento cobrar, entonces no deja cerrar la venta.
+    validations:
+      required: true
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: Módulo
+      options:
+        - catalogo
+        - ventas
+        - caja
+        - usuarios
+        - encargos
+        - impresion
+        - avisos
+        - frontend
+        - infraestructura / CI
+    validations:
+      required: true
+  - type: textarea
+    id: notas
+    attributes:
+      label: Notas técnicas
+      description: Puertos, adaptadores, migraciones o dudas (opcional)
+  - type: checkboxes
+    id: terminado
+    attributes:
+      label: Definición de terminado
+      description: Se marca en el PR antes de cerrar la historia
+      options:
+        - label: Pruebas unitarias del dominio y del caso de uso
+        - label: CI en verde y SonarQube sin problemas nuevos
+        - label: ArchUnit en verde (las dependencias apuntan hacia adentro)
+        - label: ADR o documentación actualizada si cambió una decisión
+        - label: Probado en QA

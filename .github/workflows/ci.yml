@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secretos:
+    name: Secretos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buscar claves y tokens con Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # SonarQube necesita la historia completa
+      - name: ¿Ya existe el backend?
+        id: hay
+        run: |
+          if [ -f backend/pom.xml ]; then echo "tipo=maven" >> "$GITHUB_OUTPUT"
+          elif [ -f backend/build.gradle ] || [ -f backend/build.gradle.kts ]; then echo "tipo=gradle" >> "$GITHUB_OUTPUT"
+          else echo "tipo=ninguno" >> "$GITHUB_OUTPUT"; echo "Todavía no hay backend; se omite."; fi
+      - uses: actions/setup-java@v4
+        if: steps.hay.outputs.tipo != 'ninguno'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: ${{ steps.hay.outputs.tipo }}
+      - name: Compilar y probar (Maven)
+        if: steps.hay.outputs.tipo == 'maven'
+        working-directory: backend
+        run: ./mvnw -B verify
+      - name: Compilar y probar (Gradle)
+        if: steps.hay.outputs.tipo == 'gradle'
+        working-directory: backend
+        run: ./gradlew build
+      - name: Análisis en SonarQube Cloud (Maven)
+        if: steps.hay.outputs.tipo == 'maven' && env.SONAR_TOKEN != ''
+        working-directory: backend
+        run: >
+          ./mvnw -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+      - name: Análisis en SonarQube Cloud (Gradle)
+        if: steps.hay.outputs.tipo == 'gradle' && env.SONAR_TOKEN != ''
+        working-directory: backend
+        run: >
+          ./gradlew sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+
+  frontend:
+    name: Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ¿Ya existe el frontend?
+        id: hay
+        run: |
+          if [ -f frontend/package.json ]; then echo "si=true" >> "$GITHUB_OUTPUT"
+          else echo "si=false" >> "$GITHUB_OUTPUT"; echo "Todavía no hay frontend; se omite."; fi
+      - uses: actions/setup-node@v4
+        if: steps.hay.outputs.si == 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar, revisar, probar y compilar
+        if: steps.hay.outputs.si == 'true'
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint --if-present
+          npm run test:ci --if-present
+          npm run build

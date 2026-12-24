@@ -1,0 +1,45 @@
+# --- Secretos y datos reales: nunca al repo (es público) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+rclone.conf
+# Respaldos de la base de datos
+*.sql.gz
+*.dump
+*.backup
+backups/
+respaldos/
+
+# --- Java / Maven / Gradle ---
+target/
+build/
+.gradle/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.log
+hs_err_pid*
+
+# --- Node / Angular ---
+node_modules/
+dist/
+.angular/
+coverage/
+npm-debug.log*
+playwright-report/
+test-results/
+
+# --- IDE y sistema ---
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.settings/
+.project
+.classpath
+.factorypath
+.DS_Store
+Thumbs.db

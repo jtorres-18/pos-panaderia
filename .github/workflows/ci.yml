@@ -50,6 +50,14 @@ jobs:
         if: steps.hay.outputs.tipo == 'maven'
         working-directory: backend
         run: mvn -B verify
+      - name: Confirmar que corrió la prueba con PostgreSQL
+        if: steps.hay.outputs.tipo == 'maven'
+        working-directory: backend
+        run: |
+          # Si Docker falla, esa prueba se omite en silencio; aquí se vuelve un error.
+          informe=target/surefire-reports/co.panaderia.pos.integracion.FlujoDeCajaTest.txt
+          cat "$informe"
+          grep -q "Tests run: 1, Failures: 0, Errors: 0, Skipped: 0" "$informe"
       - name: Compilar y probar (Gradle)
         if: steps.hay.outputs.tipo == 'gradle'
         working-directory: backend

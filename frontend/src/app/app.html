@@ -1,0 +1,176 @@
+<header class="barra">
+  <h1>POS Panadería</h1>
+  @if (turno(); as t) {
+    <p class="estado">
+      Caja abierta por <strong>{{ t.cajero }}</strong> desde las {{ hora(t.abiertoEn) }}
+    </p>
+    @if (vista() === 'venta') {
+      <button type="button" class="secundario" (click)="irACierre()">Cerrar caja</button>
+    }
+  }
+</header>
+
+@if (error()) {
+  <p class="alerta" role="alert">{{ error() }}</p>
+}
+
+@if (turno() === undefined) {
+  <p class="cargando">Cargando…</p>
+} @else if (turno() === null && vista() !== 'resumen') {
+  <!-- ABRIR CAJA -->
+  <section class="tarjeta centrada">
+    <h2>Abrir caja</h2>
+    <label>
+      ¿Quién la abre?
+      <input type="text" autocomplete="off" [value]="cajeroNuevo()" (input)="cajeroNuevo.set(valor($event))" />
+    </label>
+    <label>
+      Base en efectivo (plata con la que empieza el cajón)
+      <input type="text" inputmode="numeric" autocomplete="off" placeholder="0" [value]="baseNueva()" (input)="baseNueva.set(valor($event))" />
+    </label>
+    @if (baseNueva()) {
+      <p class="pista">{{ pesos(aNumero(baseNueva())) }}</p>
+    }
+    <button type="button" class="principal grande" [disabled]="ocupado() || !cajeroNuevo().trim()" (click)="abrirCaja()">
+      Abrir caja
+    </button>
+  </section>
+} @else if (vista() === 'resumen') {
+  <!-- RESUMEN DEL CIERRE -->
+  @if (cierre(); as c) {
+    <section class="tarjeta centrada">
+      <h2>Caja cerrada</h2>
+      <table class="resumen">
+        <tr><th>Cajero</th><td>{{ c.cajero }}</td></tr>
+        <tr><th>Ventas realizadas</th><td>{{ c.cantidadDeVentas }}</td></tr>
+        <tr><th>Ventas en efectivo</th><td>{{ pesos(c.ventasEnEfectivo) }}</td></tr>
+        <tr><th>Ventas por transferencia</th><td>{{ pesos(c.ventasPorTransferencia) }}</td></tr>
+        <tr><th>Base inicial</th><td>{{ pesos(c.baseInicial) }}</td></tr>
+        <tr><th>Efectivo esperado</th><td>{{ pesos(c.efectivoEsperado) }}</td></tr>
+        <tr><th>Efectivo contado</th><td>{{ pesos(c.efectivoContado) }}</td></tr>
+      </table>
+      @if (c.diferencia === 0) {
+        <p class="resultado bien">La caja cuadra</p>
+      } @else if (c.diferencia > 0) {
+        <p class="resultado aviso">Sobran {{ pesos(c.diferencia) }}</p>
+      } @else {
+        <p class="resultado mal">Faltan {{ pesos(-c.diferencia) }}</p>
+      }
+      @if (!c.impreso) {
+        <p class="alerta">No se pudo imprimir el cierre. Quedó guardado; revisa la impresora.</p>
+      }
+      <button type="button" class="principal grande" (click)="empezarOtraCaja()">Abrir otra caja</button>
+    </section>
+  }
+} @else if (vista() === 'cierre') {
+  <!-- CERRAR CAJA -->
+  <section class="tarjeta centrada">
+    <h2>Cerrar caja</h2>
+    <label>
+      Cuenta el efectivo del cajón y escribe cuánto hay
+      <input type="text" inputmode="numeric" autocomplete="off" placeholder="0" [value]="contado()" (input)="contado.set(valor($event))" />
+    </label>
+    @if (contado()) {
+      <p class="pista">{{ pesos(aNumero(contado())) }}</p>
+    }
+    <div class="fila">
+      <button type="button" class="secundario" (click)="volverAVender()">Volver a vender</button>
+      <button type="button" class="principal" [disabled]="ocupado() || !contado()" (click)="cerrarCaja()">
+        Cerrar caja e imprimir
+      </button>
+    </div>
+  </section>
+} @else {
+  <!-- VENDER -->
+  <main class="venta">
+    <section class="productos">
+      @for (grupo of categorias(); track grupo.categoria) {
+        <h2>{{ grupo.categoria }}</h2>
+        <div class="rejilla">
+          @for (p of grupo.productos; track p.id) {
+            <button type="button" class="producto" (click)="agregarProducto(p)">
+              <span class="nombre">{{ p.nombre }}</span>
+              <span class="precio">{{ pesos(p.precio) }}</span>
+            </button>
+          }
+        </div>
+      } @empty {
+        <p class="pista">Todavía no hay productos. Agrega el primero aquí abajo.</p>
+      }
+
+      <details class="nuevo">
+        <summary>Agregar un producto</summary>
+        <div class="fila">
+          <input type="text" placeholder="Nombre" [value]="nuevoNombre()" (input)="nuevoNombre.set(valor($event))" />
+          <input type="text" inputmode="numeric" placeholder="Precio" [value]="nuevoPrecio()" (input)="nuevoPrecio.set(valor($event))" />
+          <input type="text" placeholder="Categoría" [value]="nuevaCategoria()" (input)="nuevaCategoria.set(valor($event))" />
+          <button type="button" class="secundario" [disabled]="!nuevoNombre().trim()" (click)="crearProducto()">Guardar</button>
+        </div>
+      </details>
+    </section>
+
+    <aside class="cuenta tarjeta">
+      <h2>Cuenta</h2>
+
+      @if (ultimaVenta(); as v) {
+        <div class="cobrada">
+          <p><strong>Venta #{{ v.numero }} cobrada: {{ pesos(v.total) }}</strong></p>
+          @if (v.medioDePago === 'EFECTIVO') {
+            <p class="vueltas">Vueltas: {{ pesos(v.vueltas) }}</p>
+          }
+          @if (!v.impresa) {
+            <p class="alerta">No se pudo imprimir la tirilla. La venta quedó guardada; revisa la impresora.</p>
+          }
+        </div>
+      }
+
+      @for (l of carrito(); track l.descripcion) {
+        <div class="linea">
+          <span class="desc">{{ l.descripcion }}</span>
+          <span class="cantidad">
+            <button type="button" aria-label="Quitar uno" (click)="cambiarCantidad(l, -1)">−</button>
+            {{ l.cantidad }}
+            <button type="button" aria-label="Agregar uno" (click)="cambiarCantidad(l, 1)">+</button>
+          </span>
+          <span class="subtotal">{{ pesos(l.cantidad * l.precioUnitario) }}</span>
+        </div>
+      } @empty {
+        <p class="pista">Toca un producto para agregarlo.</p>
+      }
+
+      <p class="total"><span>Total</span><strong>{{ pesos(total()) }}</strong></p>
+
+      <div class="medios" role="radiogroup" aria-label="Medio de pago">
+        <button type="button" role="radio" [attr.aria-checked]="medio() === 'EFECTIVO'" [class.activo]="medio() === 'EFECTIVO'" (click)="medio.set('EFECTIVO')">Efectivo</button>
+        <button type="button" role="radio" [attr.aria-checked]="medio() === 'TRANSFERENCIA'" [class.activo]="medio() === 'TRANSFERENCIA'" (click)="medio.set('TRANSFERENCIA')">Transferencia</button>
+      </div>
+
+      @if (medio() === 'EFECTIVO') {
+        <label>
+          Recibido
+          <input type="text" inputmode="numeric" autocomplete="off" placeholder="0" [value]="recibido()" (input)="recibido.set(valor($event))" />
+        </label>
+        <div class="atajos">
+          <button type="button" (click)="recibirExacto()" [disabled]="total() === 0">Exacto</button>
+          @for (a of atajosDeEfectivo; track a) {
+            <button type="button" (click)="recibido.set(a.toString())">{{ pesos(a) }}</button>
+          }
+        </div>
+        @if (recibidoNumero() > 0 && carrito().length > 0) {
+          @if (vueltas() >= 0) {
+            <p class="vueltas">Vueltas: {{ pesos(vueltas()) }}</p>
+          } @else {
+            <p class="faltan">Faltan {{ pesos(-vueltas()) }}</p>
+          }
+        }
+      } @else {
+        <p class="pista">Confirma en el celular que la transferencia llegó antes de entregar.</p>
+      }
+
+      <button type="button" class="principal grande" [disabled]="!puedeCobrar()" (click)="cobrar()">Cobrar e imprimir</button>
+      @if (carrito().length > 0) {
+        <button type="button" class="secundario" (click)="vaciarCarrito()">Vaciar cuenta</button>
+      }
+    </aside>
+  </main>
+}

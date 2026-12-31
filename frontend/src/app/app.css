@@ -1,0 +1,313 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #f6f1e9;
+  color: #2b2118;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 18px;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: 1px solid #c9b79c;
+  border-radius: 10px;
+  background: #fff;
+  color: inherit;
+  padding: 0.55rem 0.9rem;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #1b6ec2;
+  outline-offset: 2px;
+}
+
+input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #c9b79c;
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  background: #fff;
+}
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.9rem 0;
+  font-weight: 600;
+}
+
+.principal {
+  background: #8a4b12;
+  border-color: #8a4b12;
+  color: #fff;
+  font-weight: 700;
+}
+
+.secundario {
+  background: transparent;
+}
+
+.grande {
+  width: 100%;
+  padding: 0.9rem;
+  font-size: 1.15rem;
+}
+
+.barra {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.2rem;
+  background: #3b2a1a;
+  color: #fff;
+}
+
+.barra h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.barra .estado {
+  margin: 0 auto 0 0;
+  opacity: 0.9;
+}
+
+.barra button {
+  color: #fff;
+  border-color: #fff;
+}
+
+.alerta {
+  margin: 0.8rem 1.2rem;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  background: #fde8e6;
+  border: 1px solid #d9534f;
+  color: #7a1c18;
+}
+
+.cargando,
+.pista {
+  color: #6b5a47;
+  margin: 0.6rem 0;
+}
+
+.tarjeta {
+  background: #fff;
+  border-radius: 14px;
+  padding: 1.2rem;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 12%);
+}
+
+.centrada {
+  max-width: 28rem;
+  margin: 2rem auto;
+}
+
+.fila {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.venta {
+  display: grid;
+  grid-template-columns: 1fr 24rem;
+  gap: 1.2rem;
+  padding: 1.2rem;
+  align-items: start;
+}
+
+.productos h2 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.1rem;
+  color: #6b5a47;
+}
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.6rem;
+}
+
+.producto {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 5.5rem;
+  text-align: left;
+  background: #fff;
+}
+
+.producto:hover {
+  border-color: #8a4b12;
+}
+
+.producto .nombre {
+  font-weight: 600;
+}
+
+.producto .precio {
+  color: #8a4b12;
+  font-weight: 700;
+}
+
+.nuevo {
+  margin-top: 1.5rem;
+}
+
+.nuevo summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.nuevo input {
+  flex: 1 1 8rem;
+  width: auto;
+}
+
+.cuenta h2 {
+  margin-top: 0;
+}
+
+.linea {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #eee3d3;
+}
+
+.linea .cantidad button {
+  padding: 0.15rem 0.6rem;
+}
+
+.linea .subtotal {
+  min-width: 5rem;
+  text-align: right;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.6rem;
+  margin: 1rem 0;
+}
+
+.medios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.medios .activo {
+  background: #8a4b12;
+  border-color: #8a4b12;
+  color: #fff;
+  font-weight: 700;
+}
+
+.atajos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.vueltas {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1d6b2f;
+  margin: 0.6rem 0;
+}
+
+.faltan {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #a32622;
+  margin: 0.6rem 0;
+}
+
+.cobrada {
+  background: #e6f4ea;
+  border: 1px solid #1d6b2f;
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.cobrada p {
+  margin: 0.2rem 0;
+}
+
+.cuenta .principal {
+  margin-top: 0.8rem;
+}
+
+.cuenta .secundario {
+  margin-top: 0.5rem;
+  width: 100%;
+}
+
+.resumen {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.resumen th {
+  text-align: left;
+  font-weight: 500;
+  color: #6b5a47;
+}
+
+.resumen td {
+  text-align: right;
+  font-weight: 600;
+}
+
+.resumen th,
+.resumen td {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #eee3d3;
+}
+
+.resultado {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 1rem 0;
+}
+
+.resultado.bien {
+  color: #1d6b2f;
+}
+
+.resultado.aviso {
+  color: #8a5a00;
+}
+
+.resultado.mal {
+  color: #a32622;
+}
+
+@media (max-width: 900px) {
+  .venta {
+    grid-template-columns: 1fr;
+  }
+}

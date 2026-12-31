@@ -1,4 +1,6 @@
-# PostgreSQL para desarrollo. Uso: docker compose up -d
+# Desarrollo local.
+#   docker compose up -d                       -> solo PostgreSQL (para correr el backend desde el IDE)
+#   docker compose --profile app up --build    -> todo el POS en http://localhost:8088
 name: pos-dev
 
 services:
@@ -17,6 +19,37 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    profiles: ["app"]
+    build: ./backend
+    environment:
+      DB_HOST: postgres
+      POSTGRES_DB: ${POSTGRES_DB:-pos}
+      POSTGRES_USER: ${POSTGRES_USER:-pos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en el archivo .env}
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-demo}   # demo = productos inventados
+      IMPRESORA_MODO: ${IMPRESORA_MODO:-virtual}
+      IMPRESORA_HOST: ${IMPRESORA_HOST:-}
+      IMPRESORA_PUERTO: ${IMPRESORA_PUERTO:-9100}
+      IMPRESORA_COLUMNAS: ${IMPRESORA_COLUMNAS:-48}
+      NEGOCIO_NOMBRE: ${NEGOCIO_NOMBRE:-Panadería de Ejemplo}
+      NEGOCIO_NIT: ${NEGOCIO_NIT:-}
+      NEGOCIO_DIRECCION: ${NEGOCIO_DIRECCION:-}
+      NEGOCIO_TELEFONO: ${NEGOCIO_TELEFONO:-}
+      NEGOCIO_MENSAJE_FINAL: ${NEGOCIO_MENSAJE_FINAL:-¡Gracias por su compra!}
+      NEGOCIO_LEYENDA: ${NEGOCIO_LEYENDA:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    profiles: ["app"]
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8088:80"
+    depends_on:
+      - backend
 
 volumes:
   datos-dev:

@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: pos-panaderia
+  r2dbc:
+    url: r2dbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:pos}
+    username: ${POSTGRES_USER:pos}
+    password: ${POSTGRES_PASSWORD}   # sin valor por defecto: si falta, la app no arranca
+  flyway:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB:pos}
+    user: ${POSTGRES_USER:pos}
+    password: ${POSTGRES_PASSWORD}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+pos:
+  negocio:
+    nombre: ${NEGOCIO_NOMBRE:Panadería de Ejemplo}
+    nit: ${NEGOCIO_NIT:}
+    direccion: ${NEGOCIO_DIRECCION:}
+    telefono: ${NEGOCIO_TELEFONO:}
+    mensaje-final: ${NEGOCIO_MENSAJE_FINAL:¡Gracias por su compra!}
+    leyenda: ${NEGOCIO_LEYENDA:}
+  impresora:
+    modo: ${IMPRESORA_MODO:virtual}   # virtual (no imprime) o red (ESC/POS por TCP)
+    host: ${IMPRESORA_HOST:}
+    puerto: ${IMPRESORA_PUERTO:9100}
+    columnas: ${IMPRESORA_COLUMNAS:48}
+    carpeta-virtual: ${IMPRESORA_CARPETA_VIRTUAL:impresiones}

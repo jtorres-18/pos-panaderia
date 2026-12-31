@@ -2,7 +2,7 @@
 
 Punto de venta (POS) para una panadería de barrio en Colombia. Corre en el PC de la caja, vende sin internet, imprime la tirilla y abre el cajón monedero de un kit POS (impresora térmica de 80 mm con cajón).
 
-> **Estado:** fase 0, preparando el repositorio, el tablero y el CI. Todavía no hay código de la aplicación.
+> **Estado:** primera versión usable: abrir caja, vender (efectivo o transferencia), imprimir la tirilla y cerrar caja con arqueo. Faltan los PIN por cajero, anular ventas y el inventario.
 
 ## Qué hace (fase 1)
 
@@ -41,7 +41,7 @@ Las dependencias solo apuntan hacia adentro, y ArchUnit lo verifica en cada buil
 ## Estructura
 
 ```
-backend/         API en Spring Boot
+backend/         API en Spring Boot (Maven)
 frontend/        Angular
 deploy/qa/       ambiente de QA (Compose aparte en el PC de desarrollo)
 deploy/pos/      producción en el PC de la panadería
@@ -52,14 +52,27 @@ docker-compose.yml  PostgreSQL para desarrollo
 
 ## Arrancar en desarrollo
 
-Requisitos: Docker Desktop, Java 21 y Node LTS.
+Requisitos: Docker Desktop. Para trabajar el código también Java 21, Maven y Node LTS.
+
+**Probar todo el POS** (el que se parece a producción, con la impresora virtual):
 
 ```bash
-cp .env.example .env      # y cambia la contraseña
-docker compose up -d      # levanta PostgreSQL en localhost:5432
+cp .env.example .env                       # y cambia la contraseña
+docker compose --profile app up --build    # abre http://localhost:8088
+docker compose logs -f backend             # aquí aparece cada tirilla como texto
 ```
 
-Las instrucciones del backend y del frontend se agregan cuando exista el código.
+**Desarrollar** (backend y frontend desde el IDE, solo la base de datos en Docker):
+
+```bash
+docker compose up -d                       # PostgreSQL en localhost:5432
+cd backend && mvn spring-boot:run          # API en localhost:8080 (necesita las variables del .env)
+cd frontend && npm ci && npm start         # pantalla en localhost:4200
+```
+
+Pruebas: `cd backend && mvn verify` (las de integración necesitan Docker) y `cd frontend && npm run test:ci`.
+
+**Imprimir de verdad:** en el `.env` pon `IMPRESORA_MODO=red` y la IP de la impresora en `IMPRESORA_HOST`. Si no sale bien la ñ o las tildes, hay que confirmar la tabla de caracteres con la hoja de prueba de la impresora.
 
 ## Ambientes
 

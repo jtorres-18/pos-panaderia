@@ -43,3 +43,8 @@ test-results/
 .factorypath
 .DS_Store
 Thumbs.db
+
+# Tirillas de la impresora virtual
+impresiones/
+frontend/.vscode/launch.json
+frontend/.vscode/tasks.json
